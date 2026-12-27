@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.6.0 - 2026-12-27
+- CI dawn-triage gate: `fajrgate gate --baseline --candidate
+  [--max-action-drop 0] [--max-dust-state-drop-pp 2]
+  [--allow-protective-change] [--format text|json]` assesses both
+  scenarios on the identical forecast/place/date/activity (differences
+  refused by name, exit 3) and exits 1 naming protective weakenings
+  (safety_odds lowered), action downgrades and dust-state regressions.
+  Composite action gains baseline/candidate gate mode; assess mode
+  unchanged. Fixtures from the real Amman dust example.
+- Measured live on 0.5.0 (docs/ci-gate.json): `gate` was an invalid
+  choice (exit 2) and dropping calibrated kappa 5.196 -> 1 cut the dust
+  state 0.9195 -> 0.7786 while assess exited 0. 0.6.0: identical PASS
+  exit 0, regressed FAIL exit 1 (both violations named), missing file
+  exit 3. Declared residual: policy gate over one forecast scenario,
+  thresholds are operator choice. Headline LOSO metrics unchanged,
+  not re-run; model artifact unchanged.
+- 44 tests (2 new).
+
 ## 0.5.0 - 2026-12-26
 - Input-door contract: unknown JSON keys / CSV columns are refused by
   name (`place`/`date` and `_`-prefixed metadata allowed), so a typo'd

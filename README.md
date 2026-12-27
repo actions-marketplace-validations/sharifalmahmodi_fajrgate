@@ -145,6 +145,22 @@ from medians by design, now labelled `filled_count=40`. Numbers:
 
 ![Input-door benchmark on the real dust example](docs/screenshots/07-input-door.png)
 
+**0.6.0 CI dawn-triage gate.** `assess --fail-on-action` cannot see a
+config regression: dropping the calibrated MAFRAQ safety odds
+(kappa 5.196 -> 1) on the real Amman dust day cuts the dust state
+probability 0.9195 -> 0.7786 while assess still exits 0 (measured live
+on 0.5.0, where `gate` was an invalid choice). `fajrgate gate
+--baseline --candidate` assesses both safety configs on the identical
+forecast/place/date/activity (differences refused by name, exit 3) and
+exits 1 naming the weakening, any action downgrade, and dust-state
+regression beyond `--max-dust-state-drop-pp` (default 2). The composite
+Action gains baseline/candidate gate mode; assess mode is unchanged.
+Declared residual: a policy gate over one forecast scenario, thresholds
+are operator choice. Numbers: [docs/ci-gate.json](docs/ci-gate.json),
+reproduce with `scripts/ci_gate_benchmark.py`.
+
+![CI dawn-triage gate on the real Amman dust example](docs/screenshots/08-ci-gate.png)
+
 ## Quick start
 
 Zero runtime dependencies. Python ≥ 3.10.
@@ -155,6 +171,7 @@ fajrgate assess --input examples/amman-dust-day.json --place Amman --date 2025-0
 fajrgate assess --input examples/amman-fog-day.json --place Amman
 fajrgate assess --input examples/tunis-clear-day.json --place Tunis --no-safety
 fajrgate batch --input days.csv --activity school --out scored.csv
+fajrgate gate --baseline examples/ci-gate/baseline.json --candidate examples/ci-gate/baseline.json
 fajrgate model-info
 ```
 
