@@ -1,5 +1,9 @@
 name: FajrGate dawn triage gate
-description: Fail a workflow when tomorrow's dawn triage chooses a given action (e.g. remote_day), or when a candidate safety config weakens dawn protection vs a baseline.
+description: "Fail a workflow when dawn triage chooses a given action, or a candidate config weakens dawn protection vs baseline."
+author: "Sharif Ahmed Mohammed Musaed AL-MAHMODI"
+branding:
+  icon: sunrise
+  color: yellow
 inputs:
   input:
     description: "JSON file with forecast aggregates (assess mode; see examples/)"
