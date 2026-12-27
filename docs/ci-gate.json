@@ -1,0 +1,23 @@
+{
+  "legacy_0.5.0": {
+    "gate_exit": 2,
+    "assess_calibrated_exit": 0,
+    "assess_no_safety_exit": 0,
+    "dust_state_calibrated": 0.9195,
+    "dust_state_no_safety": 0.7786
+  },
+  "fixed_0.6.0": {
+    "identical": {
+      "exit": 0,
+      "output": "baseline:  school action=remote_day dust_state=0.9195 safety_odds=5.196\ncandidate: school action=remote_day dust_state=0.9195 safety_odds=5.196\ngate: PASS"
+    },
+    "regressed": {
+      "exit": 1,
+      "output": "baseline:  school action=remote_day dust_state=0.9195 safety_odds=5.196\ncandidate: school action=remote_day dust_state=0.7786 safety_odds=1\nVIOLATION: protective change: safety_odds lowered 5.196->1 (MAFRAQ dust safety inflation weakened)\nVIOLATION: dust state probability 0.9195->0.7786 (-14.09pp > 2.0pp)\ngate: FAIL"
+    },
+    "missing_file": {
+      "exit": 3,
+      "output": "fajrgate: scenario file not found: examples/ci-gate/nope.json"
+    }
+  }
+}

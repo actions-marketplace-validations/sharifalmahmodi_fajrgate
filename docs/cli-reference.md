@@ -61,3 +61,19 @@ from fajrgate import predict_causes, mafraq_decide
 probs, filled = predict_causes({...aggregates...})
 decision = mafraq_decide(probs, "school", safety_odds=5.2)  # kappa; 1.0 = cost-optimal
 ```
+
+## `fajrgate gate` (0.6.0)
+```
+fajrgate gate --baseline examples/ci-gate/baseline.json --candidate examples/ci-gate/baseline.json
+fajrgate gate --baseline base.json --candidate cand.json --max-dust-state-drop-pp 2 --format json
+```
+Scenario JSON: `{place, date, activity, input: {forecast aggregates},
+safety_odds? | no_safety?}`. Baseline and candidate must share the
+identical forecast, place, date and activity — only the safety setting
+may differ; mismatches and broken/missing files are refused by name
+(exit 3). Exit 1 names protective weakenings (safety_odds lowered,
+unless `--allow-protective-change`), action downgrades beyond
+`--max-action-drop` (default 0) and dust-state drops beyond
+`--max-dust-state-drop-pp` (default 2); exit 0 when protection holds.
+The composite Action runs gate mode when `baseline`/`candidate` inputs
+are given, assess mode otherwise.
