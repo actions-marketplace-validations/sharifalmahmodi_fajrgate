@@ -7,6 +7,7 @@ import datetime
 import json
 import sys
 
+from .gate import compare_scenarios, load_scenario
 from .features import CAUSES, FEATURES, InputContractError
 from .model import ModelContractError, load_model, model_fingerprint, predict_causes
 from .report import html_sheet, text_sheet
@@ -74,9 +75,36 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--activity", default="school", choices=sorted(COSTS))
     b.add_argument("--out", help="write CSV here instead of stdout")
 
+    g = sub.add_parser("gate", help="CI gate: fail if a candidate safety config weakens dawn protection vs a baseline on the identical forecast")
+    g.add_argument("--baseline", required=True)
+    g.add_argument("--candidate", required=True)
+    g.add_argument("--max-action-drop", type=int, default=0)
+    g.add_argument("--max-dust-state-drop-pp", type=float, default=2.0)
+    g.add_argument("--allow-protective-change", action="store_true")
+    g.add_argument("--format", choices=("text","json"), default="text")
+
     sub.add_parser("model-info", help="print model provenance and fingerprint")
     args = parser.parse_args(argv)
     model = load_model()
+
+    if args.command == "gate":
+        try:
+            result = compare_scenarios(load_scenario(args.baseline), load_scenario(args.candidate),
+                max_action_drop=args.max_action_drop,
+                max_dust_state_drop_pp=args.max_dust_state_drop_pp,
+                allow_protective_change=args.allow_protective_change)
+        except (InputContractError, DecisionContractError, ModelContractError) as exc:
+            return _fail(str(exc))
+        if args.format == "json":
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        else:
+            b, c = result["baseline"], result["candidate"]
+            print(f"baseline:  {b['activity']} action={b['action']} dust_state={b['dust_state']} safety_odds={b['safety_odds']:g}")
+            print(f"candidate: {c['activity']} action={c['action']} dust_state={c['dust_state']} safety_odds={c['safety_odds']:g}")
+            for v in result["violations"]:
+                print(f"VIOLATION: {v}")
+            print("gate: PASS" if result["passed"] else "gate: FAIL")
+        return 0 if result["passed"] else 1
 
     if args.command == "model-info":
         info = {k: model.get(k) for k in ("version", "trained_on", "stations", "days",
