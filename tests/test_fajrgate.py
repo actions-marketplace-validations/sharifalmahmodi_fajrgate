@@ -415,3 +415,31 @@ def test_assess_door_contract(tmp_path):
     assert main(["assess", "--input", str(bad)]) == 3
     assert main(["assess", "--input", example, "--place", "Amman",
                  "--date", "2025-04-30"]) == 0
+
+
+def test_gate_passes_identical_and_fails_weakened_safety(capsys):
+    from fajrgate.cli import main
+    base = os.path.join(EXAMPLES, "ci-gate", "baseline.json")
+    reg = os.path.join(EXAMPLES, "ci-gate", "regressed.json")
+    assert main(["gate", "--baseline", base, "--candidate", base]) == 0
+    assert "gate: PASS" in capsys.readouterr().out
+    assert main(["gate", "--baseline", base, "--candidate", reg]) == 1
+    out = capsys.readouterr().out
+    assert "safety_odds lowered 5.196->1" in out
+    assert "dust state probability 0.9195->0.7786" in out
+    assert "gate: FAIL" in out
+
+
+def test_gate_refuses_mismatched_or_broken_scenarios(tmp_path, capsys):
+    from fajrgate.cli import main
+    base = os.path.join(EXAMPLES, "ci-gate", "baseline.json")
+    import json as _json
+    other = _json.load(open(base)); other["activity"] = "road"
+    p = tmp_path / "other.json"; p.write_text(_json.dumps(other))
+    assert main(["gate", "--baseline", base, "--candidate", str(p)]) == 3
+    assert "activity differ" in capsys.readouterr().err
+    bad = tmp_path / "bad.json"; bad.write_text("{nope")
+    assert main(["gate", "--baseline", base, "--candidate", str(bad)]) == 3
+    assert main(["gate", "--baseline", base,
+                 "--candidate", str(tmp_path / "missing.json")]) == 3
+    capsys.readouterr()
