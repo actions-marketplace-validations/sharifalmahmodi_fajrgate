@@ -14,3 +14,19 @@ jobs:
       - run: fajrgate assess --input examples/amman-dust-day.json --place Amman
       - run: fajrgate assess --input examples/amman-fog-day.json --place Amman --html sheet.html
       - run: fajrgate model-info
+  dawn-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: ./
+        with:
+          baseline: examples/ci-gate/baseline.json
+          candidate: examples/ci-gate/baseline.json
+      - name: Regressed candidate must fail the gate
+        shell: bash
+        run: |
+          if fajrgate gate --baseline examples/ci-gate/baseline.json --candidate examples/ci-gate/regressed.json; then
+            echo "regressed candidate unexpectedly passed"; exit 1
+          fi
