@@ -121,6 +121,20 @@ def main(argv: list[str] | None = None) -> int:
             # gate would silently pass forever (0.3.0 decision contract).
             return _fail(f"unknown --fail-on-action {args.fail_on_action!r} "
                          f"(known: {sorted(ACTION_LABELS)})")
+        if args.fail_on_action:
+            # 0.7.0 gate-arming contract: a *known* action belonging to
+            # another activity (school + hold_travel, or road + the
+            # composite Action's default remote_day) can never occur for
+            # the selected activities, so the gate silently never trips
+            # (12/12 such pairs exited 0 on 0.6.0, measured in
+            # scripts/gate_arming_benchmark.py). Refuse before scoring.
+            selected = args.activity or sorted(COSTS)
+            reachable = sorted({a for act in selected for a in COSTS[act]})
+            if args.fail_on_action not in reachable:
+                return _fail(
+                    f"--fail-on-action {args.fail_on_action!r} can never "
+                    f"occur for activity {selected} (reachable: "
+                    f"{reachable}); the gate would silently never trip")
         if args.no_safety and args.safety_odds is not None:
             # 0.4.0 silently resolved this to kappa=1, discarding the
             # explicitly requested safety odds (0.5.0 door contract).

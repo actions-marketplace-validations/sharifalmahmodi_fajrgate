@@ -1,4 +1,4 @@
-"""CI dawn-triage gate (0.6.0): baseline vs candidate scenario.
+"""CI dawn-triage gate (0.6.0; gate-arming contract 0.7.0): baseline vs candidate scenario.
 
 `assess --fail-on-action` cannot see a *config* regression: dropping the
 calibrated MAFRAQ safety odds (kappa 5.196 -> 1, --no-safety) on the real
@@ -61,7 +61,25 @@ def _run(sc,model):
       "dust_state":d["state_probabilities"]["dust"],
       "safety_odds":kappa,"filled_inputs":filled}
 
+def _check_thresholds(max_action_drop,max_dust_state_drop_pp,allow_protective_change):
+    # 0.7.0 gate-arming contract: a NaN/inf threshold compares False
+    # against every regression, so the gate passed a weakened candidate
+    # silently (measured on 0.6.0, scripts/gate_arming_benchmark.py);
+    # negative thresholds invented violations (a same-action
+    # "downgrade"), bools/strings were judged or crashed, and a truthy
+    # non-bool allow_protective_change (e.g. "false") waived the
+    # protective-change check. Large *finite* thresholds remain an
+    # explicit operator choice and are still honoured.
+    if isinstance(max_action_drop,bool) or not isinstance(max_action_drop,int) or max_action_drop<0:
+        raise InputContractError(f"max_action_drop={max_action_drop!r} must be an integer >= 0")
+    v=max_dust_state_drop_pp
+    if isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) or v<0:
+        raise InputContractError(f"max_dust_state_drop_pp={v!r} must be a finite number >= 0")
+    if not isinstance(allow_protective_change,bool):
+        raise InputContractError(f"allow_protective_change={allow_protective_change!r} must be true/false")
+
 def compare_scenarios(base,cand,*,max_action_drop=0,max_dust_state_drop_pp=2.0,allow_protective_change=False):
+    _check_thresholds(max_action_drop,max_dust_state_drop_pp,allow_protective_change)
     for f in ("place","date","activity","input"):
         if base[f]!=cand[f]:
             raise InputContractError(f"baseline and candidate {f} differ; the gate compares safety configurations on the identical forecast, place, date and activity only")
