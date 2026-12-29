@@ -77,3 +77,10 @@ unless `--allow-protective-change`), action downgrades beyond
 `--max-dust-state-drop-pp` (default 2); exit 0 when protection holds.
 The composite Action runs gate mode when `baseline`/`candidate` inputs
 are given, assess mode otherwise.
+Gate-arming contract (0.7.0): `--fail-on-action` must be reachable for
+the selected `--activity` values (school + `hold_travel` is refused
+exit 3 before scoring, reachable actions named), and gate thresholds
+must be valid (`--max-action-drop` integer >= 0,
+`--max-dust-state-drop-pp` finite >= 0; `nan`/`inf`/negative refused
+exit 3 instead of silently passing a regressed candidate). Large
+finite thresholds remain an explicit operator disable.

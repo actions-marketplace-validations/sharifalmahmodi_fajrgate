@@ -1,0 +1,204 @@
+{
+  "legacy_0.6.0_measured_first": {
+    "unreachable_exit_0_silent": "12/12",
+    "invalid_thresholds": {
+      "passed_regressed": 6,
+      "judged_fail": 4,
+      "refused_by_name": 0,
+      "crashed": 2
+    },
+    "invalid_thresholds_cli_exits": {
+      "pp=nan": 0,
+      "pp=inf": 0,
+      "pp=-1": 1,
+      "drop=-1": 1
+    },
+    "controls": {
+      "reachable_fail_on_action_exits": "all 2",
+      "identical_gate_exit": 0,
+      "regressed_gate_exit": 1,
+      "clean_p_dust": 0.7786
+    }
+  },
+  "version_measured": "0.7.0",
+  "unreachable_fail_on_action": {
+    "cases": 12,
+    "exit_0_silent": 0,
+    "exit_3_refused": 12,
+    "grid": [
+      {
+        "activity": "outdoor_work",
+        "fail_on_action": "delay_2h",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "outdoor_work",
+        "fail_on_action": "hold_travel",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "outdoor_work",
+        "fail_on_action": "remote_day",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "outdoor_work",
+        "fail_on_action": "slow_convoy",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "road",
+        "fail_on_action": "delay_2h",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "road",
+        "fail_on_action": "remote_day",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "road",
+        "fail_on_action": "respirators",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "road",
+        "fail_on_action": "stop_outdoor",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "school",
+        "fail_on_action": "hold_travel",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "school",
+        "fail_on_action": "respirators",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "school",
+        "fail_on_action": "slow_convoy",
+        "exit": 3,
+        "named_refusal": true
+      },
+      {
+        "activity": "school",
+        "fail_on_action": "stop_outdoor",
+        "exit": 3,
+        "named_refusal": true
+      }
+    ]
+  },
+  "invalid_thresholds_library": {
+    "cases": 12,
+    "passed_regressed": 0,
+    "judged_fail": 0,
+    "refused_by_name": 12,
+    "crashed": 0,
+    "grid": [
+      {
+        "case": "pp=nan",
+        "outcome": "refused",
+        "detail": "max_dust_state_drop_pp=nan must be a finite number >= 0"
+      },
+      {
+        "case": "pp=inf",
+        "outcome": "refused",
+        "detail": "max_dust_state_drop_pp=inf must be a finite number >= 0"
+      },
+      {
+        "case": "pp=-inf",
+        "outcome": "refused",
+        "detail": "max_dust_state_drop_pp=-inf must be a finite number >= 0"
+      },
+      {
+        "case": "pp=-1",
+        "outcome": "refused",
+        "detail": "max_dust_state_drop_pp=-1 must be a finite number >= 0"
+      },
+      {
+        "case": "pp=True",
+        "outcome": "refused",
+        "detail": "max_dust_state_drop_pp=True must be a finite number >= 0"
+      },
+      {
+        "case": "pp='2'",
+        "outcome": "refused",
+        "detail": "max_dust_state_drop_pp='2' must be a finite number >= 0"
+      },
+      {
+        "case": "drop=-1",
+        "outcome": "refused",
+        "detail": "max_action_drop=-1 must be an integer >= 0"
+      },
+      {
+        "case": "drop=nan",
+        "outcome": "refused",
+        "detail": "max_action_drop=nan must be an integer >= 0"
+      },
+      {
+        "case": "drop=inf",
+        "outcome": "refused",
+        "detail": "max_action_drop=inf must be an integer >= 0"
+      },
+      {
+        "case": "drop=0.5",
+        "outcome": "refused",
+        "detail": "max_action_drop=0.5 must be an integer >= 0"
+      },
+      {
+        "case": "drop=True",
+        "outcome": "refused",
+        "detail": "max_action_drop=True must be an integer >= 0"
+      },
+      {
+        "case": "drop='0'",
+        "outcome": "refused",
+        "detail": "max_action_drop='0' must be an integer >= 0"
+      }
+    ]
+  },
+  "invalid_thresholds_cli": [
+    {
+      "case": "pp=nan",
+      "exit": 3
+    },
+    {
+      "case": "pp=inf",
+      "exit": 3
+    },
+    {
+      "case": "pp=-1",
+      "exit": 3
+    },
+    {
+      "case": "drop=-1",
+      "exit": 3
+    }
+  ],
+  "controls": {
+    "reachable_fail_on_action_exits": {
+      "school/remote_day": 2,
+      "road/hold_travel": 2,
+      "outdoor_work/stop_outdoor": 2,
+      "default/hold_travel": 2
+    },
+    "identical_gate_exit": 0,
+    "regressed_gate_exit": 1,
+    "clean_p_dust": 0.7786
+  },
+  "declared_residual": {
+    "large_finite_thresholds_pass_regressed": true
+  }
+}
