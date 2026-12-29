@@ -161,6 +161,36 @@ reproduce with `scripts/ci_gate_benchmark.py`.
 
 ![CI dawn-triage gate on the real Amman dust example](docs/screenshots/08-ci-gate.png)
 
+**0.7.0 gate-arming contract.** The gate itself could be silently
+disarmed by its own parameters (measured first on unmodified 0.6.0,
+bars B1–B4 pre-registered in `scripts/gate_arming_benchmark.py`): a
+*known* `--fail-on-action` belonging to another activity — `school` +
+`hold_travel`, or `road` + the composite Action's default `remote_day`
+— can never occur for the selected activity, and all **12/12** such
+activity × foreign-action pairs exited 0 on the Amman dust day; and
+invalid `gate` thresholds were never refused: of 12 cases
+(`max_dust_state_drop_pp` nan/inf/−inf/−1/bool/string,
+`max_action_drop` −1/nan/inf/0.5/bool/string), **6 passed the regressed
+candidate** (NaN/inf compare false against every regression; CLI
+`--max-dust-state-drop-pp nan` exited 0), 4 were judged (including a
+same-action "downgrade" invented by a negative threshold) and 2
+crashed. 0.7.0 refuses unreachable `--fail-on-action` for the selected
+activities before scoring and refuses non-finite/negative/bool/string
+thresholds (and a non-bool `allow_protective_change`) by name, CLI
+exit 3: after, 12/12 unreachable refused, 12/12 thresholds refused,
+CLI spellings 4/4 exit 3. Controls unchanged: reachable
+`--fail-on-action` still exits 2 (4/4), identical gate PASS, regressed
+FAIL, clean p_dust 0.7786. Declared losses/residual: configurations
+that relied on a never-tripping gate or a NaN/inf threshold now fail
+loudly instead of passing (that is the point, but it is breaking);
+large *finite* thresholds remain an explicit operator choice to
+disable those checks and still pass. Headline LOSO metrics unchanged,
+not re-run; model artifact unchanged. Numbers:
+[docs/gate-arming.json](docs/gate-arming.json), reproduce with
+`scripts/gate_arming_benchmark.py`.
+
+![Gate-arming benchmark: PIL rendering of real benchmark output](docs/screenshots/09-gate-arming.png)
+
 ## Quick start
 
 Zero runtime dependencies. Python ≥ 3.10.

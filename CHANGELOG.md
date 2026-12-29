@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.0 - 2026-12-29
+- Gate-arming contract: `assess --fail-on-action` naming a known action
+  of another activity (unreachable for the selected activities, e.g.
+  school + hold_travel, road + the Action default remote_day) is now
+  refused before scoring (exit 3, reachable actions named) instead of
+  silently never tripping. `gate` thresholds are validated:
+  max_action_drop must be an integer >= 0, max_dust_state_drop_pp a
+  finite number >= 0, allow_protective_change a bool; violations are
+  refused by name (exit 3).
+- Measured first on unmodified 0.6.0, bars B1-B4 pre-registered in
+  scripts/gate_arming_benchmark.py (docs/gate-arming.json): 12/12
+  unreachable activity x foreign-action pairs exited 0 on the Amman
+  dust day; of 12 invalid-threshold cases 6 passed the regressed
+  candidate (CLI nan/inf pp exited 0), 4 were judged, 2 crashed, 0
+  refused. After: 12/12 and 12/12 refused by name, CLI 4/4 exit 3;
+  controls unchanged (reachable fail-on-action exit 2 4/4, identical
+  PASS, regressed FAIL, clean p_dust 0.7786).
+- Declared breaking/residual: never-tripping gate configs and
+  NaN/inf/negative thresholds now fail loudly; large finite thresholds
+  remain an explicit operator disable and still pass. Headline LOSO
+  metrics unchanged, not re-run; model artifact unchanged.
+- 47 tests (3 new).
+
 ## 0.6.0 - 2026-12-27
 - CI dawn-triage gate: `fajrgate gate --baseline --candidate
   [--max-action-drop 0] [--max-dust-state-drop-pp 2]

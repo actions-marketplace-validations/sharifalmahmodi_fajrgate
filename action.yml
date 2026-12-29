@@ -2,8 +2,8 @@ name: FajrGate dawn triage gate
 description: "Fail a workflow when dawn triage chooses a given action, or a candidate config weakens dawn protection vs baseline."
 author: "Sharif Ahmed Mohammed Musaed AL-MAHMODI"
 branding:
-  icon: sunrise
-  color: yellow
+  icon: "sunrise"
+  color: "yellow"
 inputs:
   input:
     description: "JSON file with forecast aggregates (assess mode; see examples/)"
@@ -12,7 +12,7 @@ inputs:
     description: "school | road | outdoor_work"
     default: "school"
   fail-on-action:
-    description: "Action that fails the workflow"
+    description: "Action that fails the workflow (must be reachable for the chosen activity; unreachable pairs are refused, 0.7.0)"
     default: "remote_day"
   baseline:
     description: "Baseline scenario JSON (gate mode; with candidate)"
