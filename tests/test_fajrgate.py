@@ -443,3 +443,68 @@ def test_gate_refuses_mismatched_or_broken_scenarios(tmp_path, capsys):
     assert main(["gate", "--baseline", base,
                  "--candidate", str(tmp_path / "missing.json")]) == 3
     capsys.readouterr()
+
+
+def test_unreachable_fail_on_action_refused_reachable_still_trips(capsys):
+    # 0.7.0 gate-arming: known action of another activity can never occur
+    # for the selected activity, so the CI gate silently never tripped.
+    from fajrgate.cli import main
+    example = os.path.join(EXAMPLES, "amman-dust-day.json")
+    for activity, action in (("school", "hold_travel"),
+                             ("road", "remote_day"),
+                             ("outdoor_work", "delay_2h")):
+        assert main(["assess", "--input", example, "--activity", activity,
+                     "--fail-on-action", action]) == 3
+        assert "can never occur" in capsys.readouterr().err
+    # Controls: reachable actions still trip on the dust day, and a
+    # multi-activity selection makes the same action reachable again.
+    assert main(["assess", "--input", example, "--activity", "school",
+                 "--fail-on-action", "remote_day"]) == 2
+    assert main(["assess", "--input", example, "--activity", "school",
+                 "--activity", "road",
+                 "--fail-on-action", "hold_travel"]) == 2
+    capsys.readouterr()
+
+
+def test_invalid_gate_thresholds_refused_by_name(capsys):
+    from fajrgate.cli import main
+    from fajrgate.gate import compare_scenarios, load_scenario
+    base = load_scenario(os.path.join(EXAMPLES, "ci-gate", "baseline.json"))
+    reg = load_scenario(os.path.join(EXAMPLES, "ci-gate", "regressed.json"))
+    for kwargs in ({"max_dust_state_drop_pp": float("nan")},
+                   {"max_dust_state_drop_pp": float("inf")},
+                   {"max_dust_state_drop_pp": -1},
+                   {"max_dust_state_drop_pp": True},
+                   {"max_action_drop": -1},
+                   {"max_action_drop": 0.5},
+                   {"max_action_drop": True},
+                   {"allow_protective_change": "false"}):
+        with pytest.raises(InputContractError):
+            compare_scenarios(base, reg, **kwargs)
+    base_p = os.path.join(EXAMPLES, "ci-gate", "baseline.json")
+    reg_p = os.path.join(EXAMPLES, "ci-gate", "regressed.json")
+    for extra in (["--max-dust-state-drop-pp", "nan"],
+                  ["--max-dust-state-drop-pp", "inf"],
+                  ["--max-dust-state-drop-pp", "-1"],
+                  ["--max-action-drop", "-1"]):
+        assert main(["gate", "--baseline", base_p, "--candidate", reg_p,
+                     "--allow-protective-change", *extra]) == 3
+    capsys.readouterr()
+
+
+def test_gate_controls_unchanged_and_finite_disable_declared(capsys):
+    from fajrgate.cli import main
+    from fajrgate.gate import compare_scenarios, load_scenario
+    base = load_scenario(os.path.join(EXAMPLES, "ci-gate", "baseline.json"))
+    reg = load_scenario(os.path.join(EXAMPLES, "ci-gate", "regressed.json"))
+    assert compare_scenarios(base, base)["passed"] is True
+    assert compare_scenarios(base, reg)["passed"] is False
+    # Declared residual: large finite thresholds are an explicit operator
+    # choice to disable those checks and are still honoured.
+    assert compare_scenarios(base, reg, allow_protective_change=True,
+                             max_action_drop=99,
+                             max_dust_state_drop_pp=1000.0)["passed"] is True
+    example = os.path.join(EXAMPLES, "amman-dust-day.json")
+    assert main(["assess", "--input", example, "--activity", "road",
+                 "--fail-on-action", "hold_travel"]) == 2
+    capsys.readouterr()
