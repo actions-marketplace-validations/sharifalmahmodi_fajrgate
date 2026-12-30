@@ -508,3 +508,76 @@ def test_gate_controls_unchanged_and_finite_disable_declared(capsys):
     assert main(["assess", "--input", example, "--activity", "road",
                  "--fail-on-action", "hold_travel"]) == 2
     capsys.readouterr()
+
+
+def test_assess_duplicate_json_keys_refused(tmp_path, capsys):
+    # 0.8.0 duplicate-key contract: plain json.load is silently
+    # last-wins, so appended calm-weather duplicates cut p_dust
+    # 0.7786 -> 0.0612 on 0.7.0 with exit 0.
+    from fajrgate.cli import main
+    text = open(os.path.join(EXAMPLES, "amman-dust-day.json")).read().rstrip()
+    for extra in ('"gust_max": 30.0, "wind_max": 20.0, "prev_dust": 0',
+                  '"rhmax": 71',  # identical value: ambiguity is refused
+                  '"_note": "second note"'):
+        p = tmp_path / "dup.json"
+        p.write_text(text[:-1] + ", " + extra + "}", encoding="utf-8")
+        assert main(["assess", "--input", str(p), "--json"]) == 3
+        assert "duplicate JSON key" in capsys.readouterr().err
+
+
+def test_gate_duplicate_json_keys_refused(tmp_path, capsys):
+    # A candidate carrying safety_odds 1.0 then 5.196 PASSed on 0.7.0:
+    # the weakening was in the file, the gate read only the last value.
+    from fajrgate.cli import main
+    base = os.path.join(EXAMPLES, "ci-gate", "baseline.json")
+    text = open(base).read().rstrip()
+    cand = tmp_path / "cand.json"
+    cand.write_text(text[:-1] + ', "safety_odds": 1.0, '
+                    '"safety_odds": 5.196}', encoding="utf-8")
+    assert main(["gate", "--baseline", base,
+                 "--candidate", str(cand)]) == 3
+    assert "duplicate JSON key 'safety_odds'" in capsys.readouterr().err
+    cand.write_text(text[:-1] + ', "no_safety": true, '
+                    '"no_safety": false}', encoding="utf-8")
+    assert main(["gate", "--baseline", base,
+                 "--candidate", str(cand)]) == 3
+    capsys.readouterr()
+
+
+def test_model_duplicate_json_keys_refused(tmp_path):
+    # The artifact checksum covers the parsed dict, so a foreign
+    # sha256/mafraq placed before the real key loaded silently on 0.7.0.
+    from fajrgate.model import ModelContractError, load_model
+    here = os.path.dirname(os.path.abspath(__file__))
+    text = open(os.path.join(here, "..", "src", "fajrgate", "data",
+                             "model.json")).read()
+    for prefix in ('"sha256": "' + "0" * 64 + '", ',
+                   '"mafraq": {"safety_odds": 1.0, '
+                   '"tolerance_missed_dust": 0.2}, ',
+                   '"version": "9.9.9", '):
+        p = tmp_path / "model.json"
+        p.write_text("{" + prefix + text.lstrip()[1:], encoding="utf-8")
+        with pytest.raises(ModelContractError, match="duplicate JSON key"):
+            load_model(str(p))
+    # Control: the shipped artifact still loads with calibrated kappa.
+    assert load_model()["mafraq"]["safety_odds"] == 5.196
+
+
+def test_duplicate_key_controls_unchanged(capsys):
+    # Clean files and the already-parsed dict API are untouched: a dict
+    # cannot carry duplicates by construction (declared residual).
+    from fajrgate import load_model, predict_causes
+    from fajrgate.cli import main
+    import json as _json
+    example = os.path.join(EXAMPLES, "amman-dust-day.json")
+    assert main(["assess", "--input", example, "--json"]) == 0
+    out = _json.loads(capsys.readouterr().out)
+    assert out["probabilities"]["dust"] == 0.7786
+    row = _json.load(open(example))
+    probs, _ = predict_causes(row, load_model())
+    assert round(probs["dust"], 4) == 0.7786
+    base = os.path.join(EXAMPLES, "ci-gate", "baseline.json")
+    reg = os.path.join(EXAMPLES, "ci-gate", "regressed.json")
+    assert main(["gate", "--baseline", base, "--candidate", base]) == 0
+    assert main(["gate", "--baseline", base, "--candidate", reg]) == 1
+    capsys.readouterr()
