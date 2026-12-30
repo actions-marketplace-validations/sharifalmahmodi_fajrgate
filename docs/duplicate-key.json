@@ -1,0 +1,153 @@
+{
+  "legacy_0.7.0_measured_first": {
+    "assess_duplicates": {
+      "scored_silent": "6/6",
+      "refused": 0,
+      "calm_override_p_dust": 0.0612,
+      "prev_dust_p_dust": 0.3953,
+      "rhmin_p_dust": 0.72,
+      "clean_p_dust": 0.7786
+    },
+    "gate_duplicates": {
+      "passed_silent": "4/4",
+      "refused": 0
+    },
+    "model_duplicates": {
+      "loaded_silent": "4/4",
+      "refused": 0
+    },
+    "controls": "unchanged (see controls; B4 passed on 0.7.0 too)"
+  },
+  "version_measured": "0.8.0",
+  "assess_duplicates": {
+    "cases": 6,
+    "exit_0_silent": 0,
+    "exit_3_refused": 6,
+    "grid": [
+      {
+        "case": "calm_override",
+        "exit": 3,
+        "p_dust": null,
+        "school_action": null,
+        "named_refusal": true
+      },
+      {
+        "case": "prev_dust",
+        "exit": 3,
+        "p_dust": null,
+        "school_action": null,
+        "named_refusal": true
+      },
+      {
+        "case": "rhmin",
+        "exit": 3,
+        "p_dust": null,
+        "school_action": null,
+        "named_refusal": true
+      },
+      {
+        "case": "rhmax_identical",
+        "exit": 3,
+        "p_dust": null,
+        "school_action": null,
+        "named_refusal": true
+      },
+      {
+        "case": "_note",
+        "exit": 3,
+        "p_dust": null,
+        "school_action": null,
+        "named_refusal": true
+      },
+      {
+        "case": "place",
+        "exit": 3,
+        "p_dust": null,
+        "school_action": null,
+        "named_refusal": true
+      }
+    ]
+  },
+  "gate_duplicates": {
+    "cases": 4,
+    "passed_silent": 0,
+    "exit_3_refused": 4,
+    "grid": [
+      {
+        "case": "candidate_safety_odds",
+        "exit": 3,
+        "passed": false,
+        "named_refusal": true
+      },
+      {
+        "case": "candidate_no_safety",
+        "exit": 3,
+        "passed": false,
+        "named_refusal": true
+      },
+      {
+        "case": "nested_input_both",
+        "exit": 3,
+        "passed": false,
+        "named_refusal": true
+      },
+      {
+        "case": "candidate_activity",
+        "exit": 3,
+        "passed": false,
+        "named_refusal": true
+      }
+    ]
+  },
+  "model_duplicates": {
+    "cases": 4,
+    "loaded_silent": 0,
+    "refused_by_name": 4,
+    "grid": [
+      {
+        "case": "version",
+        "outcome": "refused",
+        "detail": "invalid model artifact: duplicate JSON key 'version' (the last value would silently win; keep exactly one)",
+        "named_refusal": true
+      },
+      {
+        "case": "sha256",
+        "outcome": "refused",
+        "detail": "invalid model artifact: duplicate JSON key 'sha256' (the last value would silently win; keep exactly one)",
+        "named_refusal": true
+      },
+      {
+        "case": "mafraq",
+        "outcome": "refused",
+        "detail": "invalid model artifact: duplicate JSON key 'mafraq' (the last value would silently win; keep exactly one)",
+        "named_refusal": true
+      },
+      {
+        "case": "heads",
+        "outcome": "refused",
+        "detail": "invalid model artifact: duplicate JSON key 'heads' (the last value would silently win; keep exactly one)",
+        "named_refusal": true
+      }
+    ]
+  },
+  "controls": {
+    "clean_assess_exit": 0,
+    "clean_p_dust": 0.7786,
+    "clean_school_action": "remote_day",
+    "reachable_fail_on_action_exit": 2,
+    "identical_gate_exit": 0,
+    "regressed_gate_exit": 1,
+    "shipped_model_kappa": 5.196
+  },
+  "declared_residual": {
+    "identical_value_duplicates_refused": true,
+    "dict_library_api_unchanged": true
+  },
+  "bars": {
+    "B1_assess_duplicates_refused": true,
+    "B2_gate_duplicates_refused": true,
+    "B3_model_duplicates_refused": true,
+    "B4_controls_unchanged": true,
+    "B5_residual_declared": true
+  }
+}

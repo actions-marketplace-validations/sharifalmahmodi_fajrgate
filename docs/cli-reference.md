@@ -84,3 +84,10 @@ must be valid (`--max-action-drop` integer >= 0,
 `--max-dust-state-drop-pp` finite >= 0; `nan`/`inf`/negative refused
 exit 3 instead of silently passing a regressed candidate). Large
 finite thresholds remain an explicit operator disable.
+Duplicate-key contract (0.8.0): duplicate JSON object keys at any
+depth — assess input, gate scenario (including the nested forecast),
+model artifact — are refused by name (exit 3) instead of silently
+keeping the last value; identical-value duplicates included. A
+candidate file carrying `safety_odds` twice can no longer hide a
+weakening behind the second value. The dict library API is unchanged
+(a parsed dict cannot carry duplicates).
