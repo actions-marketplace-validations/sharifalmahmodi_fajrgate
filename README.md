@@ -191,6 +191,36 @@ not re-run; model artifact unchanged. Numbers:
 
 ![Gate-arming benchmark: PIL rendering of real benchmark output](docs/screenshots/09-gate-arming.png)
 
+**0.8.0 duplicate-key contract.** 0.5.0 refused duplicate CSV headers,
+but every JSON door still used plain `json.load`, which is silently
+last-wins: a file could carry two values for one key and a reviewer
+reading the first would disagree with FajrGate about what was scored,
+gated or shipped. Measured first on unmodified 0.7.0 (bars B1–B5
+pre-registered in `scripts/duplicate_key_benchmark.py`): **6/6**
+duplicate-key assess inputs scored silently — appended calm-weather
+duplicates (`gust_max`/`wind_max`/`wind_mean`/`prev_dust`) cut p_dust
+**0.7786 → 0.0612** with exit 0; **4/4** duplicate-key gate scenarios
+PASSed, including a candidate carrying `safety_odds` 1.0-then-5.196
+(the weakening was in the file; the gate read only the last value);
+**4/4** duplicate-key model artifacts loaded, including a zeroed
+`sha256` and a kappa=1 `mafraq` block placed before the real keys
+(the checksum covers the parsed dict, so it never saw them). 0.8.0
+refuses duplicate object keys at any depth in assess inputs, gate
+scenarios and the model artifact, naming the key (CLI exit 3,
+`ModelContractError` for the artifact): after, 6/6, 4/4 and 4/4
+refused. Controls unchanged: clean p_dust 0.7786 `remote_day`,
+reachable `--fail-on-action` exit 2, identical gate PASS, regressed
+FAIL, kappa 5.196. Declared breaking/residual: identical-value
+duplicates are refused too (ambiguity, not harm, is the violation),
+files relying on last-wins now fail loudly, and the already-parsed
+dict library API cannot carry duplicates by construction and is
+unchanged. Headline LOSO metrics unchanged, not re-run; model
+artifact unchanged. Numbers:
+[docs/duplicate-key.json](docs/duplicate-key.json), reproduce with
+`scripts/duplicate_key_benchmark.py`.
+
+![Duplicate-key benchmark: PIL rendering of real benchmark output](docs/screenshots/10-duplicate-key.png)
+
 ## Quick start
 
 Zero runtime dependencies. Python ≥ 3.10.

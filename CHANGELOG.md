@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.8.0 - 2026-12-30
+- Duplicate-key contract: every JSON door (assess input, gate scenario
+  including nested forecast objects, model artifact) now refuses
+  duplicate object keys by name instead of silently keeping the last
+  value (CLI exit 3; ModelContractError for the artifact). Identical-
+  value duplicates are refused too. A corrupt shipped artifact at CLI
+  start is now a named exit 3, not a traceback.
+- Measured first on unmodified 0.7.0, bars B1-B5 pre-registered in
+  scripts/duplicate_key_benchmark.py (docs/duplicate-key.json): 6/6
+  duplicate-key assess inputs scored silently (appended calm-weather
+  duplicates cut p_dust 0.7786 -> 0.0612), 4/4 duplicate-key gate
+  scenarios PASSed (candidate safety_odds 1.0-then-5.196 hid the
+  weakening), 4/4 duplicate-key artifacts loaded (foreign sha256 /
+  kappa=1 mafraq placed before the real key). After: 6/6, 4/4 and 4/4
+  refused by name; controls unchanged (clean p_dust 0.7786
+  remote_day, reachable fail-on-action exit 2, identical gate PASS,
+  regressed FAIL, kappa 5.196).
+- Declared breaking/residual: files that relied on last-wins duplicate
+  keys now fail loudly; the already-parsed dict library API cannot
+  carry duplicates and is unchanged. Headline LOSO metrics unchanged,
+  not re-run; model artifact unchanged.
+- 51 tests (4 new).
+
 ## 0.7.0 - 2026-12-29
 - Gate-arming contract: `assess --fail-on-action` naming a known action
   of another activity (unreachable for the selected activities, e.g.
