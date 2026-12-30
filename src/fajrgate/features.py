@@ -8,6 +8,7 @@ disclosed in docs/benchmarks.md and README honest limits.
 """
 from __future__ import annotations
 
+import json
 import math
 
 # Ordered feature list used by every model head.  The exported model.json
@@ -110,6 +111,32 @@ class InputContractError(ValueError):
     NOT contract violations: they are filled from training medians and
     reported, as before.
     """
+
+
+class DuplicateJsonKeyError(ValueError):
+    """Raised when a JSON object repeats a key (0.8.0 duplicate-key
+    contract).  Plain json.load is silently last-wins, so a forecast
+    file, gate scenario or model artifact could carry two values for
+    one key and a reviewer reading the first occurrence would disagree
+    with FajrGate about what was scored, gated or shipped
+    (docs/duplicate-key.json).  Identical-value duplicates are refused
+    too: ambiguity, not harm, is the violation."""
+
+
+def _object_no_duplicates(pairs: list) -> dict:
+    obj: dict = {}
+    for key, value in pairs:
+        if key in obj:
+            raise DuplicateJsonKeyError(
+                f"duplicate JSON key {key!r} (the last value would "
+                f"silently win; keep exactly one)")
+        obj[key] = value
+    return obj
+
+
+def loads_json_strict(text: str):
+    """json.loads that refuses duplicate object keys at any depth."""
+    return json.loads(text, object_pairs_hook=_object_no_duplicates)
 
 
 # (field, low, high) hard physical ranges; tolerances sized so every one

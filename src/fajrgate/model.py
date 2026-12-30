@@ -12,7 +12,9 @@ import json
 import math
 import os
 
-from .features import CAUSES, FEATURES, InputContractError, derive, validate_row
+from .features import (CAUSES, FEATURES, DuplicateJsonKeyError,
+                       InputContractError, derive, loads_json_strict,
+                       validate_row)
 
 _MODEL_PATH = os.path.join(os.path.dirname(__file__), "data", "model.json")
 _cache: dict | None = None
@@ -125,7 +127,17 @@ def load_model(path: str | None = None) -> dict:
     if path is None and _cache is not None:
         return _cache
     with open(path or _MODEL_PATH, encoding="utf-8") as fh:
-        model = json.load(fh)
+        text = fh.read()
+    try:
+        model = loads_json_strict(text)
+    except DuplicateJsonKeyError as exc:
+        # The checksum covers the parsed dict, so a duplicated sha256 /
+        # mafraq / heads key placed before the real one used to load
+        # silently while another reader saw the first value (0.8.0).
+        raise ModelContractError(f"invalid model artifact: {exc}") from None
+    except json.JSONDecodeError as exc:
+        raise ModelContractError(
+            f"invalid model artifact: not valid JSON ({exc})") from None
     validate_model(model)
     _validated_ids.add(id(model))
     if path is None:

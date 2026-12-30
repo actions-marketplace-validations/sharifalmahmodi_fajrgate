@@ -8,7 +8,8 @@ import json
 import sys
 
 from .gate import compare_scenarios, load_scenario
-from .features import CAUSES, FEATURES, InputContractError
+from .features import (CAUSES, FEATURES, DuplicateJsonKeyError,
+                       InputContractError, loads_json_strict)
 from .model import ModelContractError, load_model, model_fingerprint, predict_causes
 from .report import html_sheet, text_sheet
 from .triage import ACTION_LABELS, COSTS, DecisionContractError, mafraq_decide
@@ -85,7 +86,12 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("model-info", help="print model provenance and fingerprint")
     args = parser.parse_args(argv)
-    model = load_model()
+    try:
+        model = load_model()
+    except ModelContractError as exc:
+        # A tampered/corrupt shipped artifact is a named exit 3, not a
+        # traceback (0.8.0; the load used to sit outside every handler).
+        return _fail(str(exc))
 
     if args.command == "gate":
         try:
@@ -146,7 +152,9 @@ def main(argv: list[str] | None = None) -> int:
             return _fail("--place must not be empty")
         try:
             with open(args.input, encoding="utf-8") as fh:
-                row = json.load(fh)
+                row = loads_json_strict(fh.read())
+        except DuplicateJsonKeyError as exc:
+            return _fail(f"input {args.input!r}: {exc}")
         except OSError as exc:
             return _fail(f"cannot read input {args.input!r}: {exc.strerror or exc}")
         except json.JSONDecodeError as exc:

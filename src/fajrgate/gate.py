@@ -10,7 +10,7 @@ the action / dust state regresses beyond thresholds.
 """
 from __future__ import annotations
 import json, math
-from .features import InputContractError
+from .features import DuplicateJsonKeyError, InputContractError, loads_json_strict
 from .model import load_model, predict_causes
 from .triage import COSTS, mafraq_decide
 
@@ -21,7 +21,8 @@ _RANK={"school":{"normal":0,"delay_2h":1,"remote_day":2},
 
 def load_scenario(path):
     try:
-        with open(path,encoding="utf-8") as fh: data=json.load(fh)
+        with open(path,encoding="utf-8") as fh: data=loads_json_strict(fh.read())
+    except DuplicateJsonKeyError as e: raise InputContractError(f"scenario {path}: {e}") from None
     except FileNotFoundError: raise InputContractError(f"scenario file not found: {path}") from None
     except json.JSONDecodeError as e: raise InputContractError(f"scenario {path}: invalid JSON ({e})") from None
     except OSError as e: raise InputContractError(f"scenario {path}: cannot read ({e.strerror or e})") from None
